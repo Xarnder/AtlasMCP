@@ -2,6 +2,8 @@
 
 ## 1.2.1
 
+First public Apple Silicon DMG. Includes the original-interface GUI, MCP server, native review helper, an optional Codex registration step and a SHA-256 checksum.
+
 Added a temporary confirmation after verifying the copied analysis prompt and a retry notice for clipboard failures.
 
 ## 1.2.0 • 2026-12-29

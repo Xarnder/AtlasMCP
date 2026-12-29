@@ -1,0 +1,32 @@
+ATLAS FOR CODEX  1.2.1
+Apple Silicon • macOS 14 or newer
+
+1. Quit any older Atlas for Codex window.
+2. Double-click Install Atlas for Codex.
+3. Choose Install and Connect to install both components and register Atlas with
+   Codex, or Install Only to leave your Codex configuration untouched.
+4. Open Atlas, eject this image and start a fresh Codex chat.
+
+The installer includes the modified Atlas GUI, the local MCP server, the
+SwiftUI Bin review helper and their runtimes. No source build is required.
+Codex is separate. Connecting requires an installed Codex CLI.
+
+This community build is ad hoc signed and has not been notarized by Apple.
+macOS may prevent installation or launch. Verify the download against the
+published checksum. If your Mac blocks the build, the repository also has
+local build instructions.
+
+The GUI is in ~/Applications/Atlas for Codex.app. The MCP launcher is at
+~/.local/bin/atlas-mcp. Your original Atlas Storage Analyzer app is unchanged.
+
+If Codex isn't found, install it and retry, or run this in Terminal with the
+Codex CLI on PATH if there is no existing atlas registration:
+
+codex mcp add atlas -- "$HOME/.local/bin/atlas-mcp"
+
+The Atlas GUI scans locally. Sending a copied analysis prompt lets Codex see
+selected and nearby file metadata. Only the final local review button can move
+eligible files to the Bin. Atlas never empties it.
+
+Source, troubleshooting and maintenance
+https://github.com/Xarnder/AtlasMCP

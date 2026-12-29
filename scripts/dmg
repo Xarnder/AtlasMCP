@@ -1,0 +1,33 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+version=1.2.1
+name="Atlas-for-Codex-$version-macOS-arm64"
+if [[ "${1:-}" != --built ]];then scripts/build;fi
+mkdir -p release
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+image="$tmp/volume"
+app="$image/Install Atlas for Codex.app"
+resources="$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$resources"
+if grep -arlF "$HOME/" dist >"$tmp/paths";then
+ cat "$tmp/paths" >&2
+ exit 1
+fi
+cp 'packaging/Read Me.txt' "$image/Read Me.txt"
+cp upstream/src/MacStorageAtlas.App/Assets/MacStorageAtlas.icns "$resources/Atlas.icns"
+cp upstream/LICENSE "$resources/Atlas-LICENSE"
+python3 - "$app/Contents/Info.plist" "$version" <<'PY'
+import plistlib,sys
+with open(sys.argv[1],'wb') as out:
+ plistlib.dump(dict(CFBundleExecutable='AtlasInstaller',CFBundleIdentifier='local.atlasmcp.installer',CFBundleName='Install Atlas for Codex',CFBundleDisplayName='Install Atlas for Codex',CFBundleIconFile='Atlas.icns',CFBundlePackageType='APPL',CFBundleVersion='1',CFBundleShortVersionString=sys.argv[2],LSMinimumSystemVersion='14.0',NSHighResolutionCapable=True),out)
+PY
+swiftc -parse-as-library -O -target arm64-apple-macosx14.0 packaging/Installer.swift -o "$app/Contents/MacOS/AtlasInstaller"
+ditto -c -k --sequesterRsrc dist "$resources/Payload.zip"
+codesign --force --sign - "$app"
+codesign --verify --strict --deep "$app"
+chmod -R a+rX "$image"
+hdiutil create -quiet -volname "Atlas for Codex $version" -srcfolder "$image" -fs HFS+ -format UDZO -ov "$tmp/$name.dmg"
+hdiutil verify "$tmp/$name.dmg" -quiet
+mv "$tmp/$name.dmg" "release/$name.dmg"
+(cd release && shasum -a 256 "$name.dmg" >"$name.dmg.sha256")

@@ -4,6 +4,20 @@ Explore disk usage in the original **Atlas Storage Analyzer** interface, ask Cod
 
 This repository contains the **Atlas MCP server**, **GUI modifications** and **SwiftUI review helper** for Apple Silicon Macs. It’s an independent project built on [MacStorageAtlas v1.2.0](https://github.com/Lachi90/MacStorageAtlas/releases/tag/v1.2.0).
 
+## Download for Apple Silicon
+
+**[Download Atlas for Codex 1.2.1 for macOS](https://github.com/Xarnder/AtlasMCP/releases/download/v1.2.1/Atlas-for-Codex-1.2.1-macOS-arm64.dmg)** · [Release notes and checksum](https://github.com/Xarnder/AtlasMCP/releases/tag/v1.2.1)
+
+Requires macOS 14 or later and an Apple Silicon Mac. The DMG includes the GUI, MCP server, review helper and runtimes. Codex is installed separately. You do not need Xcode or the .NET SDK to use the DMG.
+
+1. Quit any previous Atlas for Codex window. Open the DMG and double-click **Install Atlas for Codex**.
+2. Choose **Install and Connect** to install both components and register Atlas with Codex. Choose **Install Only** to leave your Codex config unchanged.
+3. Open Atlas, eject the DMG and start a fresh Codex chat. The installer leaves the stock Atlas app in place.
+
+**Signing status:** This is an ad hoc signed community build without Apple notarization. Gatekeeper may block installation or launch. If blocked, see [Install from source](#install-from-source). No change to system security settings is required by the project.
+
+The installer looks for the Codex CLI in the standard Codex and ChatGPT app bundles, Homebrew, /usr/local/bin and ~/.local/bin. If automatic registration fails and there is no existing atlas entry, use `codex mcp add atlas -- "$HOME/.local/bin/atlas-mcp"` with the CLI on PATH. For a custom CODEX_HOME, use **Install Only** and register from your configured shell.
+
 ## How it works
 
 1. Scan a folder in **Atlas for Codex**. Explore the treemap, browse the folder tree or open **Largest files**.
@@ -30,7 +44,7 @@ open "$HOME/Applications/Atlas for Codex.app"
 
 Open a fresh Codex chat after registration. To check the connection, ask “Use Atlas to check server health and list my mounted volumes.” If the tools are missing, restart Codex and check `codex mcp get atlas`.
 
-To build without installing, run `scripts/build` after bootstrap. The app bundles are locally signed. The installer leaves the stock Atlas application in place.
+To build without installing, run `scripts/build` after bootstrap. To generate a DMG and checksum in `release/`, run `scripts/dmg`. Use `scripts/test-dmg` on a development Mac with Codex installed to test the mounted payload in a temporary home directory. The app bundles are locally signed. The installer leaves the stock Atlas application in place.
 
 | Component | Location |
 | --- | --- |

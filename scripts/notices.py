@@ -1,5 +1,5 @@
-import json,pathlib,xml.etree.ElementTree as ET
-data=json.loads(pathlib.Path('server/obj/project.assets.json').read_text())
+import sys,json,pathlib,xml.etree.ElementTree as ET
+data=json.loads(pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'server/obj/project.assets.json').read_text())
 packages=pathlib.Path(next(iter(data['packageFolders'])))
 for key,entry in sorted(data['libraries'].items()):
  if entry['type']!='package':continue

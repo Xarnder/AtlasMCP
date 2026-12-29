@@ -1,0 +1,34 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+image="$PWD/release/Atlas-for-Codex-1.2.1-macOS-arm64.dmg"
+(cd release && shasum -a 256 -c "$(basename "$image").sha256")
+hdiutil verify -quiet "$image"
+tmp="$(mktemp -d "$HOME/atlas-installer-test.XXXXXXXX")"
+mount="$tmp/Atlas Volume"
+sandbox="$tmp/Test User"
+cleanup_test() {
+ if [[ -d "$mount" ]] && mount |grep -Fq " on $mount (";then
+   hdiutil detach -quiet "$mount" || return 1
+ fi
+ rm -rf "$tmp"
+}
+trap cleanup_test EXIT
+mkdir -p "$mount" "$sandbox/.codex"
+hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+installer="$mount/Install Atlas for Codex.app"
+codesign --verify --strict --deep "$installer"
+swiftc -parse-as-library -target arm64-apple-macosx14 -D INSTALL_TEST packaging/Installer.swift -o "$tmp/installer"
+printf '# preserve this setting\n[mcp_servers.example]\ncommand = "/usr/bin/true"\n' >"$sandbox/.codex/config.toml"
+cp "$sandbox/.codex/config.toml" "$tmp/original"
+"$tmp/installer" "$sandbox" "$installer/Contents/Resources"
+cmp "$tmp/original" "$sandbox/.codex"/config.toml.before-atlas-*
+cp "$sandbox/.codex/config.toml" "$tmp/configured"
+"$tmp/installer" "$sandbox" "$installer/Contents/Resources"
+cmp "$tmp/configured" "$sandbox/.codex/config.toml"
+hdiutil detach -quiet "$mount"
+codesign --verify --strict --deep "$(readlink "$sandbox/Applications/Atlas for Codex.app")"
+HOME="$sandbox" CODEX_HOME="$sandbox/.codex" codex mcp get atlas --json |python3 -c 'import json,sys;assert json.load(sys.stdin)["transport"]["command"]==sys.argv[1]' "$sandbox/.local/bin/atlas-mcp"
+HOME="$sandbox" ATLAS="$sandbox/.local/bin/atlas-mcp" python3 tests/client.py >"$tmp/check"
+grep -q '^28 ' "$tmp/check"
+grep -q "'helper': True" "$tmp/check"
+echo 'DMG install, backup, upgrade, signature, registration and MCP smoke tests passed.'

@@ -33,3 +33,5 @@ dotnet-install.sh
 *.user
 .vscode/
 .idea/
+
+/release/
