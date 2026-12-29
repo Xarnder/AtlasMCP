@@ -1,0 +1,31 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+[[ "$(git -C upstream rev-parse HEAD)" == "$pin" && -z "$(git -C upstream status --porcelain)" ]]
+if [[ -d dist ]];then mv dist "build-$(date +%s)";fi
+dotnet publish server -c Release -o dist
+clang -mmacosx-version-min=14.0 -O2 -c guard.c -o guard.o
+clang -mmacosx-version-min=14.0 -dynamiclib guard.o -o dist/libguard.dylib
+app="dist/Atlas Review.app"
+mkdir -p "$app/Contents/MacOS"
+cp Info.plist "$app/Contents/"
+swiftc -target arm64-apple-macosx14.0 -parse-as-library -O Review.swift guard.o -o "$app/Contents/MacOS/AtlasReview"
+browser="dist/Atlas for Codex.app"
+mkdir -p "$browser/Contents/MacOS" "$browser/Contents/Resources"
+cp atlas-ui/Info.plist "$browser/Contents/"
+cp upstream/src/MacStorageAtlas.App/Assets/MacStorageAtlas.icns "$browser/Contents/Resources/Atlas.icns"
+cp upstream/LICENSE "$browser/Contents/Resources/Atlas-LICENSE"
+python3 scripts/stage-ui.py
+dotnet publish .atlas-ui/src/MacStorageAtlas.App -c Release -r osx-arm64 --self-contained true -o "$browser/Contents/MacOS"
+dotnet list .atlas-ui/src/MacStorageAtlas.App package --include-transitive >"$browser/Contents/Resources/Dependencies.txt"
+cp "$HOME/.dotnet/ThirdPartyNotices.txt" "$HOME/.dotnet/LICENSE.txt" "$browser/Contents/Resources/"
+while IFS= read -r -d '' resource;do
+ codesign --force --sign - "$resource"
+done < <(find "$browser/Contents/MacOS" -type f ! -name MacStorageAtlas.App -print0)
+cp upstream/LICENSE dist/Atlas-LICENSE
+dotnet list server package --include-transitive >dist/Dependencies.txt
+for file in "$browser" "$app" dist/libguard.dylib dist/atlas-mcp;do
+ codesign --force --sign - "$file"
+ codesign --verify --strict "$file"
+done
+cp "$HOME/.dotnet/ThirdPartyNotices.txt" "$HOME/.dotnet/LICENSE.txt" dist/
+python3 scripts/notices.py >dist/Package-Licenses.txt

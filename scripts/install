@@ -1,0 +1,14 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+check_browser_link
+scripts/build
+mkdir -p "$root" "$(dirname "$link")" "$store"
+dest="$root/1.2.1-$(date +%Y%m%d%H%M%S)"
+mkdir "$dest"
+cp -R dist/. "$dest/"
+[[ ! -e "$link" || ( -L "$link" && "$(readlink "$link")" == "$root/"* ) ]]
+if [[ -L "$link" ]];then readlink "$link" >"$root/previous";fi
+ln -s "$dest/atlas-mcp" "$link.$$"
+mv -fh "$link.$$" "$link"
+switch_browser_link
+scripts/verify

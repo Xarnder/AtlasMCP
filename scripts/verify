@@ -1,0 +1,12 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+binary="$(readlink "$link")"
+codesign --verify --strict "$binary"
+app="$(dirname "$binary")/Atlas Review.app"
+if [[ -d "$app" ]];then
+ codesign --verify --deep --strict "$app"
+else
+ codesign --verify --strict "$(dirname "$binary")/AtlasReview"
+fi
+python3 tests/client.py
+if [[ -L "$browser_link" ]];then codesign --verify --deep --strict "$(readlink "$browser_link")";fi

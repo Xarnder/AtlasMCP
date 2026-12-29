@@ -1,0 +1,10 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+if ! "$HOME/.dotnet/dotnet" --list-sdks 2>/dev/null | grep -q '^10\.0\.405 '; then
+ curl -fsSL https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+ bash dotnet-install.sh --install-dir "$HOME/.dotnet" --version 10.0.405
+fi
+xcrun --find swiftc
+if [[ ! -d upstream ]];then git clone --depth 1 --branch v1.2.0 https://github.com/Lachi90/MacStorageAtlas.git upstream;fi
+[[ "$(git -C upstream rev-parse HEAD)" == "$pin" ]]
+(cd upstream && dotnet test -c Release)

@@ -1,0 +1,14 @@
+<Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="16,16,16,0"
+        IsVisible="{Binding CopyNoticeVisible}" IsHitTestVisible="False"
+        CornerRadius="12" Padding="18,12" Background="#F21D292E" BoxShadow="0 4 14 0 #36000000">
+    <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="✓" Foreground="#87E4B7" FontSize="23" VerticalAlignment="Center"
+                   IsVisible="{Binding !CopyNoticeFailed}"/>
+        <TextBlock Text="!" Foreground="#FFB69F" FontSize="23" VerticalAlignment="Center"
+                   IsVisible="{Binding CopyNoticeFailed}"/>
+        <StackPanel Spacing="3">
+            <TextBlock Text="{Binding CopyNoticeTitle}" FontWeight="SemiBold" FontSize="14" Foreground="White"/>
+            <TextBlock Text="{Binding CopyNoticeHint}" FontSize="12" Foreground="#D5E1E7"/>
+        </StackPanel>
+    </StackPanel>
+</Border>

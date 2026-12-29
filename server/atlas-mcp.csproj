@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><Version>1.1.0</Version><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RuntimeIdentifier>osx-arm64</RuntimeIdentifier><SelfContained>true</SelfContained></PropertyGroup>
+<ItemGroup>
+<Compile Include="../upstream/src/MacStorageAtlas.Core/**/*.cs" Exclude="../upstream/src/MacStorageAtlas.Core/obj/**;../upstream/src/MacStorageAtlas.Core/bin/**"/>
+<Compile Include="../upstream/src/MacStorageAtlas.Platform.Mac/MacFileMetadataReader.cs;../upstream/src/MacStorageAtlas.Platform.Mac/MacFirmlinkEquivalentPathProvider.cs;../upstream/src/MacStorageAtlas.Platform.Mac/MacDuplicateCandidateReader.cs;../upstream/src/MacStorageAtlas.Platform.Mac/MacCloudFileStatusReader.cs"/>
+<PackageReference Include="ModelContextProtocol" Version="2.5.0"/>
+<PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.0"/>
+<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16"/>
+</ItemGroup></Project>

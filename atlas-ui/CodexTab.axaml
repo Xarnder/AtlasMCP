@@ -1,0 +1,45 @@
+<TabItem Header="Codex">
+    <DockPanel Margin="0,10,0,0">
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
+            <WrapPanel ItemSpacing="6" LineSpacing="4" IsEnabled="{Binding CodexIdle}">
+                <Button Content="Copy prompt for analysis" Command="{Binding CopyAnalysisPromptCommand}"/>
+                <Button Content="Clear" Command="{Binding ClearAnalysisCommand}"/>
+                <Button Content="Compare local contents" Command="{Binding CompareAnalysisFilesCommand}" IsVisible="{Binding CanCheckCopies}" ToolTip.Tip="Read possible duplicates locally in the immediate parent folders of the selection"/>
+                <Button Content="Review for Bin…" Command="{Binding ReviewAnalysisFilesCommand}" IsVisible="{Binding CanReviewFiles}"/>
+            </WrapPanel>
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding CodexMessage}"/>
+        </StackPanel>
+        <ScrollViewer>
+            <StackPanel Spacing="8">
+                <ItemsControl ItemsSource="{Binding CodexFiles}" IsVisible="{Binding !CodexFindings.Length}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="coreItems:DiskItem">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,3">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name, Converter={x:Static conv:DisplayNameConverter.Instance}}" TextWrapping="Wrap"/>
+                                    <TextBlock Classes="caption" Text="{Binding Path}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Remove" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).ToggleAnalysisFileCommand}" CommandParameter="{Binding .}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding CodexFindings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CodexFinding">
+                            <StackPanel Spacing="4" Margin="0,4,0,10">
+                                <TextBlock Classes="label" TextWrapping="Wrap" Text="{Binding Path}"/>
+                                <TextBlock Classes="caption" TextWrapping="Wrap">
+                                    <Run Text="Risk • "/><Run Text="{Binding Risk}"/><Run Text="     "/><Run Text="{Binding Policy}"/>
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Text="{Binding Explanation}"/>
+                                <TextBlock TextWrapping="Wrap" Text="{Binding Advice}"/>
+                                <Border Height="1" Margin="0,6,0,0" Background="{DynamicResource DividerBrush}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</TabItem>

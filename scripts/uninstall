@@ -1,0 +1,11 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+check_browser_link
+[[ -L "$link" && "$(readlink "$link")" == "$root/"* ]]
+if codex mcp get atlas --json | python3 -c 'import json,sys;assert json.load(sys.stdin)["transport"]["command"]==sys.argv[1]' "$link";then
+ cp -p "$config" "$config.before-atlas-removal-$(date +%s)"
+ codex mcp remove atlas
+else exit 1;fi
+if [[ -L "$browser_link" ]];then unlink "$browser_link";fi
+unlink "$link"
+mv "$root" "$root.disabled-$(date +%s)"

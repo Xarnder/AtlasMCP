@@ -1,0 +1,16 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+mkdir -p "$(dirname "$config")"
+touch "$config"
+[[ -x "$link" && ! -L "$config" ]]
+if codex mcp get atlas >/dev/null 2>&1;then
+ grep -Fq "command = \"$link\"" "$config" && grep -q '^\[mcp_servers.atlas.tools.request_trash_review\]' "$config" && exit 0
+ echo "Registration conflict" >&2;exit 1
+fi
+backup="$config.atlas-$(date +%Y%m%d%H%M%S)"
+cp -p "$config" "$backup"
+trap 'cp -p "$backup" "$config"' ERR
+printf '\n[mcp_servers.atlas]\ncommand = "%s"\n\n[mcp_servers.atlas.tools.request_trash_review]\napproval_mode = "prompt"\n' "$link" >>"$config"
+codex mcp get atlas --json |python3 -c 'import sys,json; x=json.load(sys.stdin);assert x["transport"]["command"]==sys.argv[1] and x["enabled"]' "$link"
+trap - ERR
+echo "Backup $backup"

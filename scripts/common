@@ -1,0 +1,25 @@
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.dotnet:$PATH" DOTNET_CLI_TELEMETRY_OPTOUT=1
+root="$HOME/.local/opt/atlas-mcp"
+link="$HOME/.local/bin/atlas-mcp"
+store="$HOME/Library/Application Support/AtlasMCP"
+config="${CODEX_HOME:-$HOME/.codex}/config.toml"
+pin=19dc3ed894a163f4af73fc98ddeb045dff867d42
+browser_link="$HOME/Applications/Atlas for Codex.app"
+check_browser_link() {
+ if [[ -e "$browser_link" || -L "$browser_link" ]];then
+  [[ -L "$browser_link" && "$(readlink "$browser_link")" == "$root/"*"/Atlas for Codex.app" ]] || { echo "Unrelated app at $browser_link" >&2;return 1; }
+ fi
+}
+switch_browser_link() {
+ check_browser_link
+ local app_dir
+ app_dir="$(dirname "$(readlink "$link")")/Atlas for Codex.app"
+ if [[ -d "$app_dir" ]];then
+  mkdir -p "$HOME/Applications"
+  ln -s "$app_dir" "$browser_link.$$"
+  mv -fh "$browser_link.$$" "$browser_link"
+ elif [[ -L "$browser_link" ]];then unlink "$browser_link";fi
+}

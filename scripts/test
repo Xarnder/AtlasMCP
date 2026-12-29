@@ -1,0 +1,14 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+scripts/verify
+python3 tests/integration.py
+clang -c guard.c -o guard.o
+swiftc -DTEST -parse-as-library Review.swift tests/FakeBin.swift guard.o -o fake
+./fake
+swiftc -DTEST -parse-as-library Review.swift tests/Guard.swift guard.o -o checkguard
+./checkguard
+python3 tests/recovery.py
+python3 tests/selection.py
+python3 tests/cache.py
+python3 scripts/stage-ui.py
+(cd .atlas-ui && dotnet test -c Release)

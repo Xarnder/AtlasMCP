@@ -1,0 +1,6 @@
+#!/bin/bash
+source "$(dirname "$0")/common"
+git -C upstream fetch --tags origin
+git -C upstream log --oneline "$pin"..FETCH_HEAD
+git -C upstream diff --stat "$pin" FETCH_HEAD
+echo "Review diff and tests before explicitly changing pin and checkout. No installation performed."
