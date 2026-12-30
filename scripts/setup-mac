@@ -1,0 +1,48 @@
+#!/bin/bash
+set -euo pipefail
+fail() { echo "$*" >&2; exit 1; }
+[[ $(uname -s) == Darwin && $(sysctl -n hw.optional.arm64) == 1 ]] || fail "Atlas requires Apple Silicon."
+version=$(sw_vers -productVersion)
+(( ${version%%.*} >= 14 )) || fail "Atlas requires macOS 14 or later."
+
+check_install() {
+  local app="$HOME/Applications/Atlas for Codex.app" server="$HOME/.local/bin/atlas-mcp" cli registration
+  [[ -d "$app" && -x "$server" ]] || fail "Atlas installation incomplete. Run Install Atlas for Codex."
+  codesign --verify --deep --strict "$(readlink "$app" || echo "$app")"
+  codesign --verify --strict "$(readlink "$server" || echo "$server")"
+  echo "Atlas app and server signatures verified."
+  for cli in /Applications/Codex.app/Contents/Resources/codex \
+    /Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex \
+    /opt/homebrew/bin/codex /usr/local/bin/codex "$HOME/.local/bin/codex" "$(command -v codex || true)"; do
+    [[ -x "$cli" ]] && break
+  done
+  [[ -x "$cli" ]] || fail "Install Codex first, then rerun Install and Connect."
+  registration=$("$cli" mcp get atlas --json) || fail "Could not verify registration. Check Codex settings or rerun Install and Connect."
+  [[ $(plutil -extract transport.command raw -o - - <<<"$registration") == "$server" ]] || fail "Codex points to a different Atlas server. Review your MCP settings."
+  [[ $(plutil -extract enabled raw -o - - <<<"$registration") == true ]] || fail "Enable Atlas in Codex MCP settings."
+  echo "Atlas is registered. Restart Codex and ask in a new chat: Use Atlas to check server health."
+}
+
+case "${1:-}" in
+  --check) check_install; exit ;;
+  --verify-image) verify_only=yes; shift ;;
+  *) verify_only=no ;;
+esac
+image=${1:-"$HOME/Downloads/Atlas-for-Codex-1.2.1-macOS-arm64.dmg"}
+[[ -f "$image" ]] || fail "Download the DMG to Downloads from https://github.com/Xarnder/AtlasMCP/releases/tag/v1.2.1 or pass its path."
+digest=$(shasum -a 256 < "$image")
+[[ ${digest%% *} == cd79256fc14f72ce9b0024ec04fffce185ff925387c76c95585c8d52af5b3f54 ]] || fail "Unexpected DMG checksum. Download a fresh copy of Atlas 1.2.1."
+echo "Atlas 1.2.1 download verified."
+[[ $verify_only == no ]] || exit 0
+volume=$(mktemp -d "${TMPDIR:-/tmp}/atlas.XXXXXXXX")
+cleanup() {
+  hdiutil detach -quiet "$volume" || echo "Eject the Atlas disk in Finder."
+  rmdir "$volume" 2>/dev/null || true
+}
+hdiutil attach -readonly -nobrowse -mountpoint "$volume" "$image" || { rmdir "$volume"; exit 1; }
+trap cleanup EXIT
+installer="$volume/Install Atlas for Codex.app"
+codesign --verify --deep --strict "$installer"
+echo "Choose Install and Connect for Codex registration. Close the installer to check setup."
+open -W "$installer"
+check_install

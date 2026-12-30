@@ -2,6 +2,7 @@
 source "$(dirname "$0")/common"
 image="$PWD/release/Atlas-for-Codex-1.2.1-macOS-arm64.dmg"
 (cd release && shasum -a 256 -c "$(basename "$image").sha256")
+scripts/setup-mac --verify-image "$image"
 hdiutil verify -quiet "$image"
 tmp="$(mktemp -d "$HOME/atlas-installer-test.XXXXXXXX")"
 mount="$tmp/Atlas Volume"
@@ -18,6 +19,10 @@ hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
 installer="$mount/Install Atlas for Codex.app"
 codesign --verify --strict --deep "$installer"
 swiftc -parse-as-library -target arm64-apple-macosx14 -D INSTALL_TEST packaging/Installer.swift -o "$tmp/installer"
+fresh="$tmp/Fresh User"
+mkdir "$fresh"
+"$tmp/installer" "$fresh" "$installer/Contents/Resources"
+HOME="$fresh" CODEX_HOME="$fresh/.codex" scripts/setup-mac --check
 printf '# preserve this setting\n[mcp_servers.example]\ncommand = "/usr/bin/true"\n' >"$sandbox/.codex/config.toml"
 cp "$sandbox/.codex/config.toml" "$tmp/original"
 "$tmp/installer" "$sandbox" "$installer/Contents/Resources"
@@ -25,6 +30,7 @@ cmp "$tmp/original" "$sandbox/.codex"/config.toml.before-atlas-*
 cp "$sandbox/.codex/config.toml" "$tmp/configured"
 "$tmp/installer" "$sandbox" "$installer/Contents/Resources"
 cmp "$tmp/configured" "$sandbox/.codex/config.toml"
+HOME="$sandbox" CODEX_HOME="$sandbox/.codex" scripts/setup-mac --check
 hdiutil detach -quiet "$mount"
 codesign --verify --strict --deep "$(readlink "$sandbox/Applications/Atlas for Codex.app")"
 HOME="$sandbox" CODEX_HOME="$sandbox/.codex" codex mcp get atlas --json |python3 -c 'import json,sys;assert json.load(sys.stdin)["transport"]["command"]==sys.argv[1]' "$sandbox/.local/bin/atlas-mcp"

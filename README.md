@@ -10,13 +10,26 @@ This repository contains the **Atlas MCP server**, **GUI modifications** and **S
 
 Requires macOS 14 or later and an Apple Silicon Mac. The DMG includes the GUI, MCP server, review helper and runtimes. Codex is installed separately. You do not need Xcode or the .NET SDK to use the DMG.
 
-1. Quit any previous Atlas for Codex window. Open the DMG and double-click **Install Atlas for Codex**.
+1. Install and open Codex on the new Mac first. Quit any previous Atlas for Codex window. Open the DMG and double-click **Install Atlas for Codex**.
 2. Choose **Install and Connect** to install both components and register Atlas with Codex. Choose **Install Only** to leave your Codex config unchanged.
-3. Open Atlas, eject the DMG and start a fresh Codex chat. The installer leaves the stock Atlas app in place.
+3. Open **Atlas for Codex** from your home folder’s **Applications** folder and eject the DMG. The installer leaves the stock Atlas app in place.
+4. Quit and reopen Codex. In a new chat, ask **“Use Atlas to check server health.”** Once it responds, scan a folder in Atlas. Start a new selection on this Mac because selection IDs are local to each computer.
 
 **Signing status:** This is an ad hoc signed community build without Apple notarization. Gatekeeper may block installation or launch. If blocked, see [Install from source](#install-from-source). No change to system security settings is required by the project.
 
 The installer looks for the Codex CLI in the standard Codex and ChatGPT app bundles, Homebrew, /usr/local/bin and ~/.local/bin. If automatic registration fails and there is no existing atlas entry, use `codex mcp add atlas -- "$HOME/.local/bin/atlas-mcp"` with the CLI on PATH. For a custom CODEX_HOME, use **Install Only** and register from your configured shell.
+
+### Optional setup check
+
+For a guided check, leave the DMG in Downloads and save [setup-mac](https://raw.githubusercontent.com/Xarnder/AtlasMCP/main/scripts/setup-mac) there as well. Review the script, then run this in Terminal instead of opening the DMG manually.
+
+```bash
+/bin/bash ~/Downloads/setup-mac
+```
+
+The helper checks compatibility and the 1.2.1 checksum, opens the installer and ejects the disk when finished. Choose **Install and Connect**. After the installer closes, the helper checks the installed signatures and the enabled Codex server path. It never edits Codex settings itself. If you chose **Install Only**, a missing registration is expected.
+
+To repeat just the installation checks, run `/bin/bash ~/Downloads/setup-mac --check`. Use the health request above to confirm Codex can actually start the server.
 
 ## How it works
 
